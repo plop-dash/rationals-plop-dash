@@ -3,6 +3,8 @@ package com.cooksys.ftd.assignments.objects;
 import com.cooksys.ftd.assignments.objects.util.MissingImplementationException;
 
 public class SimplifiedRational implements IRational {
+    private int numerator;
+    private int denominator;
     /**
      * Determines the greatest common denominator for the given values
      *
@@ -12,7 +14,18 @@ public class SimplifiedRational implements IRational {
      * @throws IllegalArgumentException if a <= 0 or b < 0
      */
     public static int gcd(int a, int b) throws IllegalArgumentException {
-        throw new MissingImplementationException();
+
+        if (a <= 0 || b < 0) throw new IllegalArgumentException();
+        int max = Math.max(a,b);
+        int min = Math.min(a,b);
+        a = max;
+        b = min;
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+        return a;
     }
 
     /**
@@ -29,7 +42,9 @@ public class SimplifiedRational implements IRational {
      * @throws IllegalArgumentException if the given denominator is 0
      */
     public static int[] simplify(int numerator, int denominator) throws IllegalArgumentException {
-        throw new MissingImplementationException();
+        if (denominator == 0) throw new IllegalArgumentException("denominator cannot be zero");
+        int divisor = gcd(Math.abs(numerator), Math.abs(denominator));
+        return new int[]{numerator / divisor, denominator / divisor};
     }
 
     /**
@@ -45,7 +60,16 @@ public class SimplifiedRational implements IRational {
      * @throws IllegalArgumentException if the given denominator is 0
      */
     public SimplifiedRational(int numerator, int denominator) throws IllegalArgumentException {
-        throw new MissingImplementationException();
+        if (denominator == 0) throw new IllegalArgumentException();
+        if (numerator == 0) {
+            this.numerator = numerator;
+            this.denominator = denominator;
+        }
+        else {
+            int[] simplified = simplify(numerator, denominator);
+            this.numerator = simplified[0];
+            this.denominator = simplified[1];
+        }
     }
 
     /**
@@ -53,7 +77,7 @@ public class SimplifiedRational implements IRational {
      */
     @Override
     public int getNumerator() {
-        throw new MissingImplementationException();
+        return this.numerator;
     }
 
     /**
@@ -61,7 +85,7 @@ public class SimplifiedRational implements IRational {
      */
     @Override
     public int getDenominator() {
-        throw new MissingImplementationException();
+        return this.denominator;
     }
 
     /**
@@ -77,7 +101,8 @@ public class SimplifiedRational implements IRational {
      */
     @Override
     public SimplifiedRational construct(int numerator, int denominator) throws IllegalArgumentException {
-        throw new MissingImplementationException();
+        if (denominator == 0) throw new IllegalArgumentException();
+        return new SimplifiedRational(numerator, denominator);
     }
 
     /**
@@ -88,7 +113,9 @@ public class SimplifiedRational implements IRational {
      */
     @Override
     public boolean equals(Object obj) {
-        throw new MissingImplementationException();
+        if (!(obj instanceof SimplifiedRational)) return false;
+        SimplifiedRational that = (SimplifiedRational) obj;
+        return (this.getNumerator() == that.getNumerator() && this.getDenominator() == that.getDenominator());
     }
 
     /**
@@ -100,6 +127,10 @@ public class SimplifiedRational implements IRational {
      */
     @Override
     public String toString() {
-        throw new MissingImplementationException();
+        if ((this.getNumerator() >= 0 && this.getDenominator() > 0) || (this.getNumerator() < 0 &&
+                this.getDenominator() < 0)) {
+            return Math.abs(this.getNumerator()) + "/" + Math.abs(this.getDenominator());
+        }
+        return -Math.abs(this.getNumerator()) + "/" + Math.abs(this.getDenominator());
     }
 }
